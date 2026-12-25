@@ -1,0 +1,502 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#14532d">
+<title>Sri Dharmasasthra Milk Booth Centre</title>
+<style>
+:root{--green:#14532d;--green2:#166534;--mint:#ecfdf5;--bg:#f3f6f4;--ink:#17231b;--muted:#647067;--line:#dce5de;--red:#b42318;--amber:#a16207}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px system-ui,-apple-system,Segoe UI,Roboto,Arial}
+header{background:linear-gradient(120deg,#14532d,#15803d);color:white;padding:14px 16px;position:sticky;top:0;z-index:5;box-shadow:0 2px 8px #0002;display:flex;align-items:center;gap:12px}
+header .brand-logo{width:58px;height:58px;object-fit:contain;border-radius:12px;background:#0b5fa5;flex:0 0 auto}header h1{font-size:19px;margin:0 0 4px}header p{margin:0;color:#d1fae5;font-size:12px}
+nav{display:flex;gap:7px;overflow:auto;padding:10px;background:#fff;border-bottom:1px solid var(--line);position:sticky;top:86px;z-index:4}
+nav button{white-space:nowrap;border:0;background:#edf3ee;color:#23412d;padding:9px 13px;border-radius:20px;font-weight:650}
+nav button.active{background:var(--green);color:white}
+main{max-width:1100px;margin:auto;padding:14px}
+.page{display:none}.page.active{display:block}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px}
+.card{background:white;border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px;box-shadow:0 1px 2px #00005}
+.metric small{display:block;color:var(--muted);font-size:12px}.metric strong{display:block;font-size:25px;margin-top:5px;color:var(--green)}
+h2{font-size:18px;margin:4px 0 12px}h3{font-size:15px;margin:0 0 10px}
+label{display:block;font-size:12px;font-weight:650;color:#435047;margin:9px 0 4px}
+input,select,textarea{width:100%;padding:11px;border:1px solid #cbd7ce;border-radius:9px;background:white;font:inherit;color:var(--ink);min-height:42px}
+input:focus,select:focus{outline:2px solid #86c99c;border-color:var(--green)}
+.row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+button.primary,.primary{background:var(--green);color:white;border:0;padding:11px 15px;border-radius:9px;font-weight:700}
+button.secondary{background:#e8f1ea;color:var(--green);border:1px solid #c8ddcd;padding:10px 13px;border-radius:9px;font-weight:650}
+button.danger{background:#fff0ef;color:var(--red);border:1px solid #f3c4c0;padding:8px 10px;border-radius:8px}
+button:disabled{opacity:.5}
+.tablewrap{overflow:auto;border:1px solid var(--line);border-radius:10px;background:white}
+table{width:100%;border-collapse:collapse;min-width:620px}th,td{text-align:left;padding:10px;border-bottom:1px solid #edf1ed;font-size:13px}th{background:#f2f7f3;color:#425247;position:sticky;top:0}tr:last-child td{border-bottom:0}
+.muted{color:var(--muted);font-size:12px}.pill{display:inline-block;border-radius:20px;padding:3px 8px;font-size:11px;font-weight:700;background:#e8f5ec;color:#166534}.pill.pending{background:#fff4d8;color:#8a5700}.pill.paid{background:#e8f5ec;color:#166534}
+.notice{padding:10px 12px;border-radius:9px;background:#fff8e6;color:#805500;font-size:12px;margin-bottom:12px}
+.empty{padding:20px;text-align:center;color:var(--muted)}
+.search{max-width:360px;margin-bottom:10px}
+footer{text-align:center;color:var(--muted);font-size:11px;padding:20px}
+@media(max-width:520px){header{padding:12px 13px}header h1{font-size:17px}header .brand-logo{width:52px;height:52px}nav{top:76px}main{padding:10px}.row{grid-template-columns:1fr}.card{padding:12px}}
+@media print{header,nav,.no-print,footer{display:none!important}body{background:white}main{max-width:none;padding:0}.page{display:none!important}#reports{display:block!important}.card{box-shadow:none}}
+</style>
+</head>
+<body>
+<header><img class="brand-logo" src="logo.webp" alt="Sri Dharmasasthra Milk Booth logo"><div><h1>Sri Dharmasasthra Milk Booth Centre</h1><p>Milk collection • 10-day settlement • Offline records</p></div></header>
+<nav class="no-print">
+<button class="active" data-page="dashboard">Dashboard</button><button data-page="entry">Milk Entry</button><button data-page="customers">Customers</button><button data-page="loans">Loan & Recovery</button><button data-page="feed">Buffalo Feed & Eatables</button><button data-page="reports">Bills & Reports</button><button data-page="settings">Settings & Backup</button>
+</nav>
+<main>
+<section id="dashboard" class="page active">
+<h2>Dashboard</h2>
+<div class="grid">
+<div class="card metric"><small>Today's milk</small><strong id="todayLitres">0.00 L</strong></div>
+<div class="card metric"><small>Today's collection value</small><strong id="todayAmount">₹0.00</strong></div>
+<div class="card metric"><small>Registered members</small><strong id="memberCount">0</strong></div>
+<div class="card metric"><small>Pending entries today</small><strong id="pendingCount">0</strong></div>
+</div>
+<div class="grid">
+<div class="card metric"><small>Total borrowed</small><strong id="dashLoanBorrowed">₹0.00</strong></div>
+<div class="card metric"><small>Total recovered</small><strong id="dashLoanRecovered">₹0.00</strong></div>
+<div class="card metric"><small>Yet to recover</small><strong id="dashLoanOutstanding">₹0.00</strong></div>
+<div class="card metric"><small>Feed sales today</small><strong id="dashFeedSales">₹0.00</strong></div>
+<div class="card metric"><small>Feed products in stock</small><strong id="dashFeedStock">0</strong></div>
+</div>
+<div class="card"><h3>Feed sales today</h3><div id="dashFeedSalesList"></div></div>
+<div class="card"><h3>Members yet to sell milk today</h3><p class="muted">A member is shown here if their morning or evening entry is missing.</p><div id="pendingList"></div></div>
+<div class="card"><h3>Today's collection by session</h3><div id="sessionSummary" class="muted">No entries yet.</div></div>
+</section>
+
+<section id="entry" class="page">
+<h2>Milk Entry</h2>
+<div class="card">
+<div class="row">
+<div><label for="entryDate">Date</label><input type="date" id="entryDate"></div>
+<div><label for="session">Session</label><select id="session"><option>Morning</option><option>Evening</option></select></div>
+</div>
+<label for="entryCustomer">Customer</label><select id="entryCustomer"><option value="">Select customer</option></select>
+<div class="row">
+<div><label for="quantity">Quantity (litres)</label><input id="quantity" type="number" min="0.01" step="0.01" placeholder="e.g. 3.50"></div>
+<div><label for="fat">Fat (%)</label><input id="fat" type="number" min="0" max="20" step="0.1" placeholder="e.g. 4.5"></div>
+</div>
+<div class="row">
+<div><label>Calculated rate per litre</label><input id="ratePreview" readonly value="₹0.00"></div>
+<div><label>Calculated amount</label><input id="amountPreview" readonly value="₹0.00"></div>
+</div>
+<label for="entryNote">Note (optional)</label><input id="entryNote" placeholder="Any note">
+<div class="actions"><button class="primary" id="saveEntry">Save milk entry</button><button class="secondary" id="clearEntry">Clear</button></div>
+<p class="muted">Automatic formula: Rate per litre = Fat × 9.2. Amount = Quantity × Fat × 9.2. No manual rate entry is required.</p>
+</div>
+<div class="card">
+<h3>Send session-wise report to supervisor</h3>
+<p class="muted">Send every customer's details for the selected date and session. The SMS app will open so you can review and tap Send.</p>
+<div class="actions">
+<button class="primary" id="sendMorningSupervisor">Send Morning report</button>
+<button class="primary" id="sendEveningSupervisor">Send Evening report</button>
+</div>
+<p class="muted" id="supervisorReportStatus">Supervisor mobile number is set in Settings &amp; Backup.</p>
+</div>
+<div class="card"><h3>Entries for selected date</h3><div class="row"><div><label for="viewEntryDate">View date</label><input type="date" id="viewEntryDate"></div><div><label for="viewSession">Session filter</label><select id="viewSession"><option value="All">All sessions</option><option>Morning</option><option>Evening</option></select></div></div><div id="entriesTable"></div></div>
+</section>
+
+<section id="customers" class="page">
+<h2>Customer Management</h2>
+<div class="card">
+<h3 id="customerFormTitle">Add new member</h3>
+<div class="row">
+<div><label for="customerId">Unique customer ID</label><input id="customerId" placeholder="e.g. SD001"></div>
+<div><label for="customerName">Customer name</label><input id="customerName" placeholder="Full name"></div>
+</div>
+<div class="row"><div><label for="customerPhone">Mobile number (optional)</label><input id="customerPhone" inputmode="numeric" placeholder="Mobile number"></div><div><label for="customerStatus">Status</label><select id="customerStatus"><option value="Active">Active</option><option value="Inactive">Inactive</option></select></div></div>
+<div class="actions"><button class="primary" id="saveCustomer">Save member</button><button class="secondary" id="cancelEdit" hidden>Cancel edit</button></div>
+</div>
+<div class="card"><input class="search" id="customerSearch" placeholder="Search by ID or name"><div id="customersTable"></div></div>
+</section>
+
+<section id="loans" class="page">
+<h2>Loan & Recovery</h2>
+<div class="card">
+<h3>Record money borrowed / recovered</h3>
+<div class="row"><div><label for="loanCustomer">Customer</label><select id="loanCustomer"><option value="">Select customer</option></select></div><div><label for="loanType">Transaction</label><select id="loanType"><option value="borrow">Money borrowed</option><option value="recover">Money recovered</option></select></div></div>
+<div class="row"><div><label for="loanAmount">Amount (₹)</label><input id="loanAmount" type="number" min="0.01" step="0.01" placeholder="Amount"></div><div><label for="loanDate">Date</label><input id="loanDate" type="date"></div></div>
+<label for="loanNote">Remarks (optional)</label><input id="loanNote" placeholder="Remarks">
+<div class="actions"><button class="primary" id="saveLoan">Save transaction & prepare SMS</button></div>
+<p class="muted">The SMS app opens with the transaction details. Review the message and tap Send.</p>
+</div>
+<div class="card"><h3>Loan summary</h3><div class="grid"><div class="card metric"><small>Total borrowed</small><strong id="loanTotalBorrowed">₹0.00</strong></div><div class="card metric"><small>Total recovered</small><strong id="loanTotalRecovered">₹0.00</strong></div><div class="card metric"><small>Yet to recover</small><strong id="loanTotalBalance">₹0.00</strong></div></div><div id="loanCustomerSummary"></div></div>
+<div class="card"><h3>Loan & recovery history</h3><input class="search" id="loanSearch" placeholder="Search customer"><div id="loanHistory"></div></div>
+</section>
+
+<section id="feed" class="page">
+<h2>Buffalo Feed & Eatables</h2>
+<div class="card"><h3>Add product / stock</h3>
+<div class="row"><div><label for="productName">Product name</label><input id="productName" placeholder="e.g. Thavvudu"></div><div><label for="productUnit">Unit</label><select id="productUnit"><option>kg</option><option>packet</option><option>piece</option><option>bag</option><option>litre</option></select></div></div>
+<div class="row"><div><label for="productPrice">Selling price (₹ per unit)</label><input id="productPrice" type="number" min="0" step="0.01"></div><div><label for="productStock">Opening / additional stock</label><input id="productStock" type="number" min="0" step="0.01"></div></div>
+<div class="actions"><button class="primary" id="saveProduct">Save product / add stock</button></div>
+<p class="muted">If the product already exists, the entered quantity is added to its stock and the price is updated.</p></div>
+<div class="card"><h3>Record a sale</h3>
+<div class="row"><div><label for="saleCustomer">Customer type / existing customer</label><select id="saleCustomer"><option value="">Non-customer / enter details manually</option></select></div><div><label for="saleDate">Sale date</label><input id="saleDate" type="date"></div></div>
+<div class="row"><div><label for="saleBuyerName">Buyer name (for non-customer)</label><input id="saleBuyerName" placeholder="Buyer name"></div><div><label for="saleBuyerPhone">Mobile number (for SMS)</label><input id="saleBuyerPhone" type="tel" placeholder="Mobile number"></div></div>
+<div class="row"><div><label for="saleProduct">Product</label><select id="saleProduct"><option value="">Select product</option></select></div><div><label for="saleQty">Quantity</label><input id="saleQty" type="number" min="0.01" step="0.01" placeholder="Quantity"></div></div>
+<div class="row"><div><label for="salePrice">Price per unit (₹)</label><input id="salePrice" type="number" min="0" step="0.01"></div><div><label for="saleTotal">Total amount (₹)</label><input id="saleTotal" readonly></div></div>
+<div class="actions"><button class="primary" id="saveSale">Save sale & prepare SMS</button></div>
+<p class="muted">Each sale records one product. To sell multiple products to the same buyer, save one sale per product; each sale is tracked separately.</p></div>
+<div class="card"><h3>Product stock</h3><div id="productStockTable"></div></div>
+<div class="card"><h3>Sales history</h3><input class="search" id="saleSearch" placeholder="Search buyer or product"><div id="salesTable"></div></div>
+</section>
+
+<section id="reports" class="page">
+<h2>Bills & Reports</h2>
+<div class="card">
+<h3>10-day settlement report</h3>
+<div class="row"><div><label for="periodStart">From date</label><input type="date" id="periodStart"></div><div><label for="periodEnd">To date</label><input type="date" id="periodEnd"></div></div>
+<div class="actions"><button class="primary" id="generateReport">Generate report</button><button class="secondary" id="setTenDayCycle">Set 10-day cycle from start date</button><button class="secondary" id="printReport">Print / Save PDF</button></div>
+<div id="reportSummary" style="margin-top:12px"></div><div id="reportTable"></div>
+</div>
+<div class="card"><h3>Settlement status</h3><p class="muted">Mark a member's selected 10-day bill as paid after giving the amount. The paid status is saved on this device.</p><div id="settlementTable"></div></div>
+<div class="card">
+<h3>Individual customer bill</h3>
+<p class="muted">Generate a detailed day-wise bill for one member for the selected 10-day period. You can print it or save it as PDF.</p>
+<label for="billCustomer">Select customer</label><select id="billCustomer"><option value="">Select customer</option></select>
+<div class="actions"><button class="primary" id="generateCustomerBill">Generate customer bill</button><button class="secondary" id="sendCustomerBillSms">Send bill by SMS</button><button class="secondary" id="printCustomerBill">Print / Save customer bill PDF</button></div>
+<div class="actions"><button class="primary" id="startBulkBills">Send 10-day bills to all customers</button><button class="secondary" id="sendTenDaySupervisor">Send 10-day report to supervisor</button><button class="secondary" id="nextBulkBill" disabled>Next customer bill</button><button class="secondary" id="stopBulkBills" disabled>Stop sending bills</button></div><p class="muted" id="bulkBillStatus">Select the 10-day period above, then start to send each customer bill individually.</p>
+<div id="customerBill" style="margin-top:14px"></div>
+</div>
+</section>
+
+<section id="settings" class="page">
+<h2>Settings & Backup</h2>
+<div class="notice">Your records are stored in this browser on this device. They remain available offline, but clearing browser data or uninstalling/resetting the browser may erase them. Export backups regularly.</div>
+<div class="card"><h3>Centre details</h3><label for="centreName">Centre name</label><input id="centreName"><label for="supervisorPhone">Milk diary supervisor mobile number</label><input id="supervisorPhone" type="tel" inputmode="tel" placeholder="Supervisor mobile number"><label for="milkRateFactor">Milk rate factor (₹ per Fat unit)</label><input id="milkRateFactor" type="number" inputmode="decimal" min="0" step="0.01" placeholder="9.2"><p class="muted">New entries use Rate/L = Fat × this factor. Previously saved entries keep their original rate and amount.</p><div class="actions"><button class="primary" id="saveSettings">Save settings</button></div><p class="muted">When every active customer has both morning and evening entries for a date, the app can prepare a completion SMS for the supervisor. You review and send it from your SMS app.</p></div>
+<div class="card"><h3>Backup / Restore</h3><p class="muted">Export a JSON backup and keep it somewhere safe. Restore a previously exported backup on this device.</p><div class="actions"><button class="primary" id="exportData">Export backup</button><label class="secondary" style="display:inline-flex;align-items:center;gap:6px;cursor:pointer">Import backup<input type="file" id="importData" accept="application/json" hidden></label></div></div>
+<div class="card"><h3>Data controls</h3><button class="danger" id="clearAll">Delete all app data</button></div>
+</section>
+</main>
+<footer>Sri Dharmasasthra Milk Booth Centre • Works offline in this browser</footer>
+<script>
+(()=>{
+const KEY='sd_milk_booth_v1';
+const $=id=>document.getElementById(id);
+const today=()=>new Date().toLocaleDateString('en-CA');
+let db={customers:[],entries:[],settlements:{},settings:{centreName:'Sri Dharmasasthra Milk Booth Centre'}};
+let editingId=null;
+let bulkBillQueue=[];
+let bulkBillIndex=0;
+function load(){try{const x=JSON.parse(localStorage.getItem(KEY));if(x&&Array.isArray(x.customers)&&Array.isArray(x.entries))db={...db,...x};}catch(e){}}
+function save(){localStorage.setItem(KEY,JSON.stringify(db));}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function money(n){const v=Number(n);return '₹'+(Number.isFinite(v)?v:0).toFixed(2)}
+function litres(n){const v=Number(n);return (Number.isFinite(v)?v:0).toFixed(2)+' L'}
+// Read both current and legacy fat fields without changing stored records.
+function fatNumber(entry){for(const raw of [entry?.fat,entry?.f]){if(raw===undefined||raw===null||String(raw).trim()==='')continue;const value=Number(raw);if(Number.isFinite(value)&&value>=0)return value;}return null;}
+function formatFat(entry){const value=typeof entry==='object'&&entry!==null?fatNumber(entry):Number(entry);return value===null||!Number.isFinite(value)||value<0?'—':String(value)+'%';}
+function dateLabel(s){return s?new Date(s+'T00:00:00').toLocaleDateString('en-IN'):'—'}
+function entriesFor(date,session){return db.entries.filter(e=>e.date===date&&(session==='All'||e.session===session));}
+function activeCustomers(){return db.customers.filter(c=>c.status!=='Inactive');}
+function customer(id){return db.customers.find(c=>c.id===id);}
+function nav(page){document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id===page));document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===page));if(page==='dashboard')renderDashboard();if(page==='customers')renderCustomers();if(page==='loans'){fillLoanCustomer();renderLoans();}if(page==='feed'){fillSaleSelectors();renderProducts();renderSales();}if(page==='entry'){fillCustomerSelect();renderEntries();}if(page==='reports'){fillBillCustomerSelect();renderSettlements();}}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>nav(b.dataset.page));
+function fillCustomerSelect(){const sel=$('entryCustomer'),old=sel.value;sel.innerHTML='<option value="">Select customer</option>'+activeCustomers().map(c=>`<option value="${esc(c.id)}">${esc(c.id)} — ${esc(c.name)}</option>`).join('');if(old)sel.value=old;}
+function renderDashboard(){
+ const d=today(), es=entriesFor(d,'All'), total=es.reduce((a,e)=>a+ +e.quantity,0),amt=es.reduce((a,e)=>a+ +e.amount,0),members=activeCustomers();
+ $('todayLitres').textContent=litres(total);$('todayAmount').textContent=money(amt);$('memberCount').textContent=members.length;
+ const pending=members.map(c=>({c,m:es.some(e=>e.customerId===c.id&&e.session==='Morning'),v:es.some(e=>e.customerId===c.id&&e.session==='Evening')})).filter(x=>!x.m||!x.v);
+ $('pendingCount').textContent=pending.length;
+ $('pendingList').innerHTML=pending.length?`<div class="tablewrap"><table><thead><tr><th>ID</th><th>Member</th><th>Morning</th><th>Evening</th></tr></thead><tbody>${pending.map(x=>`<tr><td>${esc(x.c.id)}</td><td>${esc(x.c.name)}</td><td>${x.m?'<span class="pill">Received</span>':'<span class="pill pending">Not received</span>'}</td><td>${x.v?'<span class="pill">Received</span>':'<span class="pill pending">Not received</span>'}</td></tr>`).join('')}</tbody></table></div>`:'<div class="empty">All active members have both entries today.</div>';
+ const m=es.filter(e=>e.session==='Morning'),v=es.filter(e=>e.session==='Evening');
+ $('sessionSummary').innerHTML=`Morning: <b>${litres(m.reduce((a,e)=>a+ +e.quantity,0))}</b> • ${m.length} entries<br>Evening: <b>${litres(v.reduce((a,e)=>a+ +e.quantity,0))}</b> • ${v.length} entries`; renderExtraDashboard();
+}
+function customerFormReset(){editingId=null;$('customerFormTitle').textContent='Add new member';$('customerId').disabled=false;$('customerId').value='';$('customerName').value='';$('customerPhone').value='';$('customerStatus').value='Active';$('saveCustomer').textContent='Save member';$('cancelEdit').hidden=true;}
+$('saveCustomer').onclick=()=>{
+ const id=$('customerId').value.trim(),name=$('customerName').value.trim();
+ if(!id||!name)return alert('Enter both unique ID and customer name.');
+ if(db.customers.some(c=>c.id.toLowerCase()===id.toLowerCase()&&c.id!==editingId))return alert('This customer ID already exists.');
+ const obj={id,name,phone:$('customerPhone').value.trim(),status:$('customerStatus').value};
+ if(editingId){const i=db.customers.findIndex(c=>c.id===editingId);db.customers[i]={...db.customers[i],...obj};}
+ else db.customers.push(obj);
+ save();customerFormReset();renderCustomers();fillCustomerSelect();fillBillCustomerSelect();renderDashboard();
+};
+$('cancelEdit').onclick=customerFormReset;
+function renderCustomers(){
+ const q=$('customerSearch').value.toLowerCase(),list=db.customers.filter(c=>(c.id+' '+c.name+' '+(c.phone||'')).toLowerCase().includes(q));
+ $('customersTable').innerHTML=list.length?`<div class="tablewrap"><table><thead><tr><th>ID</th><th>Name</th><th>Phone</th><th>Status</th><th>Actions</th></tr></thead><tbody>${list.map(c=>`<tr><td>${esc(c.id)}</td><td>${esc(c.name)}</td><td>${esc(c.phone||'—')}</td><td>${esc(c.status)}</td><td><button class="secondary" data-edit="${esc(c.id)}">Edit</button> <button class="danger" data-del="${esc(c.id)}">Delete</button></td></tr>`).join('')}</tbody></table></div>`:'<div class="empty">No members added yet.</div>';
+ $('customersTable').querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>{const c=customer(b.dataset.edit);editingId=c.id;$('customerFormTitle').textContent='Edit member';$('customerId').value=c.id;$('customerId').disabled=true;$('customerName').value=c.name;$('customerPhone').value=c.phone||'';$('customerStatus').value=c.status;$('saveCustomer').textContent='Update member';$('cancelEdit').hidden=false;window.scrollTo({top:0,behavior:'smooth'});});
+ $('customersTable').querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{const id=b.dataset.del;if(confirm('Delete this member? Existing milk entries and bills will remain in reports.')){db.customers=db.customers.filter(c=>c.id!==id);save();renderCustomers();fillCustomerSelect();fillBillCustomerSelect();renderDashboard();}});
+}
+$('customerSearch').oninput=renderCustomers;
+function openSms(phone,message){
+ const number=String(phone||'').replace(/[^\d+]/g,'');
+ if(!number){alert('No mobile number saved for this member. Please add the number in Customer Management.');return;}
+ // Android opens the default SMS app; the user must review and tap Send.
+ const href='sms:'+number+'?body='+encodeURIComponent(message);
+ window.location.href=href;
+}
+function sessionSmsMessage(c,e){
+ const centre=db.settings.centreName||'Sri Dharmasasthra Milk Booth Centre';
+ return `${centre}\nMilk entry recorded\nMember: ${c.name} (ID: ${c.id})\nDate: ${dateLabel(e.date)}\nSession: ${e.session}\nQuantity: ${litres(e.quantity)}\nFat: ${formatFat(e)}\nRate/L: ${money(e.rate)}\nAmount: ${money(e.amount)}\nThank you.`;
+}
+function supervisorSessionMessage(date,session){
+  const phone=db.settings.supervisorPhone||'';
+  if(!phone){alert('Please enter the supervisor mobile number in Settings & Backup, then save settings.');return null;}
+  const es=entriesFor(date,session).slice().sort((a,b)=>a.customerId.localeCompare(b.customerId));
+  if(!es.length){alert('No '+session.toLowerCase()+' entries found for '+dateLabel(date)+'.');return null;}
+  const totalQty=es.reduce((sum,e)=>sum+(Number(e.quantity)||0),0);
+  const totalAmount=es.reduce((sum,e)=>sum+(Number(e.amount)||0),0);
+  const lines=es.map((e,i)=>{
+    const c=customer(e.customerId);
+    return `${i+1}. ${c?.name||'Unknown'} (${e.customerId}) | ${litres(e.quantity)} | Fat ${formatFat(e)} | Rate ${money(e.rate)}/L | ${money(e.amount)}`;
+  });
+  return `${db.settings.centreName||'Sri Dharmasasthra Milk Booth Centre'}\n${session.toUpperCase()} MILK COLLECTION REPORT\nDate: ${dateLabel(date)}\nEntries: ${es.length}\n\n${lines.join('\n')}\n\nSESSION TOTAL\nQuantity: ${litres(totalQty)}\nAmount: ${money(totalAmount)}`;
+}
+function sendSupervisorSessionReport(session){
+  const date=$('entryDate').value||today();
+  const message=supervisorSessionMessage(date,session);
+  if(message)openSms(db.settings.supervisorPhone,message);
+}
+$('sendMorningSupervisor').onclick=()=>sendSupervisorSessionReport('Morning');
+$('sendEveningSupervisor').onclick=()=>sendSupervisorSessionReport('Evening');
+
+function billSmsMessage(c,from,to,es,qty,amount,paid){
+ const centre=db.settings.centreName||'Sri Dharmasasthra Milk Booth Centre';
+ const fatLines=(es||[]).map(e=>`${dateLabel(e.date)} ${e.session}: ${formatFat(e)}`).join('\n');
+ return `${centre}\nMilk bill / settlement\nMember: ${c.name} (ID: ${c.id})\nPeriod: ${dateLabel(from)} to ${dateLabel(to)}\n${fatLines?`Fat by session:\n${fatLines}\n`:''}Total quantity: ${litres(qty)}\nTotal payable: ${money(amount)}\nStatus: ${paid?'PAID':'PENDING'}\nThank you.`;
+}
+function currentMilkRateFactor(){const n=Number(db.settings?.milkRateFactor);return Number.isFinite(n)&&n>=0?n:9.2;}
+function preview(){const q=Number($('quantity').value)||0,f=Number($('fat').value)||0,r=f*currentMilkRateFactor();$('ratePreview').value=money(r);$('amountPreview').value=money(q*r);}
+$('quantity').oninput=preview;$('fat').oninput=preview;
+$('entryDate').value=today();$('viewEntryDate').value=today();
+function supervisorCompletionMessage(date){
+ const members=activeCustomers(), dayEntries=entriesFor(date,'All');
+ const morning=dayEntries.filter(e=>e.session==='Morning'), evening=dayEntries.filter(e=>e.session==='Evening');
+ const totalQty=dayEntries.reduce((sum,e)=>sum+(Number(e.quantity)||0),0);
+ const totalAmount=dayEntries.reduce((sum,e)=>sum+(Number(e.amount)||0),0);
+ return `${db.settings.centreName||'Sri Dharmasasthra Milk Booth Centre'}\nDaily milk collection completed\nDate: ${dateLabel(date)}\nCustomers: ${members.length}\nMorning entries: ${morning.length} (${litres(morning.reduce((sum,e)=>sum+(Number(e.quantity)||0),0))})\nEvening entries: ${evening.length} (${litres(evening.reduce((sum,e)=>sum+(Number(e.quantity)||0),0))})\nTotal quantity: ${litres(totalQty)}\nTotal amount: ${money(totalAmount)}`;
+}
+function notifySupervisorIfComplete(date){
+ const phone=db.settings.supervisorPhone||'';
+ const members=activeCustomers();
+ if(!phone||!members.length)return;
+ const allComplete=members.every(c=>['Morning','Evening'].every(session=>db.entries.some(e=>e.date===date&&e.customerId===c.id&&e.session===session)));
+ if(!allComplete)return;
+ db.settings.supervisorCompletionNotified=db.settings.supervisorCompletionNotified||{};
+ if(db.settings.supervisorCompletionNotified[date])return;
+ db.settings.supervisorCompletionNotified[date]=true;save();
+ if(confirm('All active customers have completed morning and evening entries. Open the supervisor completion SMS?'))openSms(phone,supervisorCompletionMessage(date));
+ return true;
+}
+$('saveEntry').onclick=()=>{
+ const date=$('entryDate').value,session=$('session').value,cid=$('entryCustomer').value,q=Number($('quantity').value),f=Number($('fat').value),r=f*currentMilkRateFactor();
+ if(!date||!cid||!Number.isFinite(q)||!(q>0)||$('fat').value.trim()===''||!Number.isFinite(f)||f<0)return alert('Enter date, customer, quantity and a valid fat percentage.');
+ if(db.entries.some(e=>e.date===date&&e.session===session&&e.customerId===cid))return alert('An entry already exists for this member and session on this date. Edit or delete the existing entry in the table first.');
+ db.entries.push({id:crypto.randomUUID?crypto.randomUUID():String(Date.now()+Math.random()),date,session,customerId:cid,quantity:q,fat:f,rate:r,amount:q*r,note:$('entryNote').value.trim()});
+ save();$('quantity').value='';$('fat').value='';$('entryNote').value='';preview();renderEntries();renderDashboard();
+ const supervisorNotificationHandled=notifySupervisorIfComplete(date);
+ const savedEntry=db.entries[db.entries.length-1],savedCustomer=customer(savedEntry.customerId);
+ if(!supervisorNotificationHandled&&savedCustomer?.phone){
+   if(confirm('Milk entry saved. Open SMS with this session bill details?'))openSms(savedCustomer.phone,sessionSmsMessage(savedCustomer,savedEntry));
+ }else if(!supervisorNotificationHandled) alert('Milk entry saved. No mobile number is saved for this member. Add a number in Customer Management to send SMS.');
+};
+$('clearEntry').onclick=()=>{['quantity','fat','entryNote'].forEach(id=>$(id).value='');preview();};
+$('viewEntryDate').onchange=renderEntries;$('viewSession').onchange=renderEntries;
+function renderEntries(){
+ const es=entriesFor($('viewEntryDate').value,$('viewSession').value).sort((a,b)=>a.session.localeCompare(b.session)||a.customerId.localeCompare(b.customerId));
+ $('entriesTable').innerHTML=es.length?`<div class="tablewrap"><table><thead><tr><th>Session</th><th>Customer</th><th>Qty</th><th>Fat</th><th>Rate/L</th><th>Amount</th><th>Actions</th></tr></thead><tbody>${es.map(e=>`<tr><td>${e.session}</td><td>${esc(e.customerId)} — ${esc(customer(e.customerId)?.name||'Deleted member')}</td><td>${litres(e.quantity)}</td><td>${formatFat(e)}</td><td>${money(e.rate)}</td><td><b>${money(e.amount)}</b></td><td><button class="secondary" data-entrysms="${e.id}">Send SMS</button> <button class="danger" data-entrydel="${e.id}">Delete</button></td></tr>`).join('')}</tbody></table></div>`:'<div class="empty">No entries for this date and filter.</div>';
+ $('entriesTable').querySelectorAll('[data-entrysms]').forEach(b=>b.onclick=()=>{
+   const e=db.entries.find(x=>x.id===b.dataset.entrysms),c=e&&customer(e.customerId);
+   if(e&&c)openSms(c.phone,sessionSmsMessage(c,e));
+ });
+ $('entriesTable').querySelectorAll('[data-entrydel]').forEach(b=>b.onclick=()=>{if(confirm('Delete this milk entry?')){db.entries=db.entries.filter(e=>e.id!==b.dataset.entrydel);save();renderEntries();renderDashboard();}});
+}
+function getPeriod(){return {from:$('periodStart').value,to:$('periodEnd').value};}
+function reportData(){const {from,to}=getPeriod();if(!from||!to||from>to)return null;const es=db.entries.filter(e=>e.date>=from&&e.date<=to);return activeCustomers().map(c=>{const ce=es.filter(e=>e.customerId===c.id);return {c,qty:ce.reduce((a,e)=>a+ +e.quantity,0),amount:ce.reduce((a,e)=>a+ +e.amount,0),count:ce.length,entries:ce};});}
+function renderReport(){
+ const data=reportData();if(!data){$('reportSummary').innerHTML='<p class="muted">Choose a valid from and to date.</p>';$('reportTable').innerHTML='';return;}
+ const qty=data.reduce((a,x)=>a+x.qty,0),amt=data.reduce((a,x)=>a+x.amount,0),count=data.reduce((a,x)=>a+x.count,0);
+ $('reportSummary').innerHTML=`<div class="grid"><div class="card metric"><small>Total milk</small><strong>${litres(qty)}</strong></div><div class="card metric"><small>Total payable</small><strong>${money(amt)}</strong></div><div class="card metric"><small>Total entries</small><strong>${count}</strong></div></div><p class="muted">${dateLabel($('periodStart').value)} to ${dateLabel($('periodEnd').value)}</p>`;
+ $('reportTable').innerHTML=`<div class="tablewrap"><table><thead><tr><th>Customer ID</th><th>Member</th><th>Entries</th><th>Quantity</th><th>Amount due</th><th>Settlement</th></tr></thead><tbody>${data.map(x=>{const key=$('periodStart').value+'_'+$('periodEnd').value+'_'+x.c.id,paid=!!db.settlements[key];return `<tr><td>${esc(x.c.id)}</td><td>${esc(x.c.name)}</td><td>${x.count}</td><td>${litres(x.qty)}</td><td><b>${money(x.amount)}</b></td><td><span class="pill ${paid?'paid':'pending'}">${paid?'Paid':'Pending'}</span></td></tr>`}).join('')}</tbody></table></div>`;
+}
+$('generateReport').onclick=()=>{renderReport();renderSettlements();if($('billCustomer').value)$('customerBill').innerHTML=customerBillHtml();};
+function printHtmlDocument(title,bodyHtml){
+ const html=`<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(title)}</title><style>body{font:13px Arial,sans-serif;color:#111;padding:18px}h2,h3{text-align:center}table{width:100%;border-collapse:collapse;margin:12px 0}th,td{border:1px solid #888;padding:6px;text-align:left;font-size:11px}th{background:#eee}.card{border:0;box-shadow:none;padding:0}.tablewrap{overflow:visible}.pill{border:0}button{display:none}p{line-height:1.4}@page{size:auto;margin:12mm}</style></head><body>${bodyHtml}</body></html>`;
+ if(window.AndroidApp&&typeof AndroidApp.printHtml==='function'){AndroidApp.printHtml(html);}
+ else {const w=window.open('','_blank');if(!w){alert('Allow pop-ups to print or save PDF.');return;}w.document.open();w.document.write(html);w.document.close();w.onload=()=>w.print();}
+}
+$('printReport').onclick=()=>{renderReport();const content=`<h2>${esc(db.settings.centreName||'Sri Dharmasasthra Milk Booth Centre')}</h2><h3>10-Day Settlement Report</h3><p>Period: ${dateLabel($('periodStart').value)} to ${dateLabel($('periodEnd').value)}</p>${$('reportSummary').innerHTML}${$('reportTable').innerHTML}<h3>Settlement Status</h3>${$('settlementTable').innerHTML}`;printHtmlDocument('10-Day Settlement Report',content);};
+function renderSettlements(){
+ const data=reportData();if(!data){$('settlementTable').innerHTML='<div class="empty">Choose a valid 10-day period above to view settlement actions.</div>';return;}
+ $('settlementTable').innerHTML=`<div class="tablewrap"><table><thead><tr><th>Member</th><th>Amount</th><th>Status</th><th>Action</th></tr></thead><tbody>${data.map(x=>{const key=$('periodStart').value+'_'+$('periodEnd').value+'_'+x.c.id,paid=!!db.settlements[key];return `<tr><td>${esc(x.c.id)} — ${esc(x.c.name)}</td><td>${money(x.amount)}</td><td>${paid?'<span class="pill paid">Paid</span>':'<span class="pill pending">Pending</span>'}</td><td><button class="${paid?'secondary':'primary'}" data-settle="${esc(key)}" data-paid="${paid}">${paid?'Undo paid':'Mark paid'}</button></td></tr>`}).join('')}</tbody></table></div>`;
+ $('settlementTable').querySelectorAll('[data-settle]').forEach(b=>b.onclick=()=>{const k=b.dataset.settle;if(b.dataset.paid==='true'){if(!confirm('Undo this paid status?'))return;delete db.settlements[k];}else{if(!confirm('Confirm that this member has been paid?'))return;db.settlements[k]={paidAt:today()};}save();renderSettlements();renderReport();});
+}
+
+function fillBillCustomerSelect(){
+ const sel=$('billCustomer');if(!sel)return;
+ const old=sel.value;
+ sel.innerHTML='<option value="">Select customer</option>'+db.customers.map(c=>`<option value="${esc(c.id)}">${esc(c.id)} — ${esc(c.name)}</option>`).join('');
+ if(old)sel.value=old;
+}
+function customerBillHtml(){
+ const cid=$('billCustomer')?.value;
+ const data=reportData();
+ if(!cid||!data)return '<div class="empty">Select a customer and valid date range first.</div>';
+ const c=customer(cid);if(!c)return '<div class="empty">Customer not found.</div>';
+ const from=$('periodStart').value,to=$('periodEnd').value;
+ const es=db.entries.filter(e=>e.customerId===cid&&e.date>=from&&e.date<=to)
+   .sort((a,b)=>a.date.localeCompare(b.date)||(a.session==='Morning'?-1:1));
+ const totalQty=es.reduce((a,e)=>a+ +e.quantity,0),totalAmt=es.reduce((a,e)=>a+ +e.amount,0);
+ const key=from+'_'+to+'_'+cid,paid=!!db.settlements[key];
+ const rows=es.map(e=>`<tr><td>${dateLabel(e.date)}</td><td>${esc(e.session)}</td><td>${Number(e.quantity).toFixed(2)} L</td><td>${formatFat(e)}</td><td>${money(e.rate)}</td><td>${money(e.amount)}</td></tr>`).join('');
+ return `<div class="card" id="customerBillPrintable">
+ <div style="text-align:center;margin-bottom:14px"><h2 style="margin-bottom:3px">${esc(db.settings.centreName||'Sri Dharmasasthra Milk Booth Centre')}</h2><b>Milk Supply Bill / 10-Day Settlement</b></div>
+ <p><b>Customer:</b> ${esc(c.name)} &nbsp; <b>ID:</b> ${esc(c.id)}<br><b>Mobile:</b> ${esc(c.phone||'—')}<br><b>Billing period:</b> ${dateLabel(from)} to ${dateLabel(to)}</p>
+ <div class="tablewrap"><table style="min-width:0"><thead><tr><th>Date</th><th>Session</th><th>Quantity</th><th>Fat</th><th>Rate/L</th><th>Amount</th></tr></thead><tbody>${rows||'<tr><td colspan="6" style="text-align:center">No milk entries in this period.</td></tr>'}</tbody></table></div>
+ <div style="margin-top:12px;text-align:right"><p><b>Total quantity: ${litres(totalQty)}</b></p><h3>Total payable: ${money(totalAmt)}</h3><p>Settlement status: <b>${paid?'PAID':'PENDING'}</b></p></div>
+ <p style="margin-top:30px">Customer signature: ____________________ <span style="float:right">Centre signature: ____________________</span></p>
+ </div>`;
+}
+$('setTenDayCycle').onclick=()=>{
+ const start=$('periodStart').value;if(!start)return alert('Choose a start date first.');
+ const d=new Date(start+'T00:00:00');d.setDate(d.getDate()+9);
+ $('periodEnd').value=d.toLocaleDateString('en-CA');
+ renderReport();renderSettlements();$('customerBill').innerHTML='';
+};
+$('generateCustomerBill').onclick=()=>{$('customerBill').innerHTML=customerBillHtml();};
+$('sendCustomerBillSms').onclick=()=>{
+ const cid=$('billCustomer').value,c=customer(cid),data=reportData();
+ if(!cid||!c)return alert('Select a customer and choose a valid billing period first.');
+ if(!data)return alert('Choose a valid billing period first.');
+ const x=data.find(v=>v.c.id===cid);
+ const from=$('periodStart').value,to=$('periodEnd').value,key=from+'_'+to+'_'+cid,paid=!!db.settlements[key];
+ openSms(c.phone,billSmsMessage(c,from,to,x.entries,x.qty,x.amount,paid));
+};
+function supervisorTenDayMessage(){
+ const phone=db.settings.supervisorPhone||'';if(!phone){alert('Please save the supervisor mobile number in Settings & Backup.');return null;}
+ const data=reportData();if(!data){alert('Choose a valid 10-day billing period first.');return null;}
+ const from=$('periodStart').value,to=$('periodEnd').value;
+ const totalQty=data.reduce((a,x)=>a+x.qty,0),totalAmount=data.reduce((a,x)=>a+x.amount,0);
+ const lines=data.filter(x=>x.entries.length).map((x,i)=>`${i+1}. ${x.c.name} (${x.c.id}) | ${litres(x.qty)} | ${money(x.amount)} | ${x.count} entries`);
+ return `${db.settings.centreName||'Sri Dharmasasthra Milk Booth Centre'}\n10-DAY MILK BILL CYCLE REPORT\nPeriod: ${dateLabel(from)} to ${dateLabel(to)}\nCustomers with entries: ${lines.length}\n\n${lines.join('\n')}\n\nCYCLE TOTAL\nQuantity: ${litres(totalQty)}\nAmount: ${money(totalAmount)}`;
+}
+$('sendTenDaySupervisor').onclick=()=>{const msg=supervisorTenDayMessage();if(msg)openSms(db.settings.supervisorPhone,msg);};
+
+function updateBulkBillStatus(){
+ const status=$('bulkBillStatus');
+ if(!bulkBillQueue.length){status.textContent='Select the 10-day period above, then start to send each customer bill individually.';$('nextBulkBill').disabled=true;$('stopBulkBills').disabled=true;return;}
+ status.textContent=`Customer bill ${Math.min(bulkBillIndex+1,bulkBillQueue.length)} of ${bulkBillQueue.length}. Open each SMS, tap Send, return to this app, then tap Next customer bill.`;
+ $('nextBulkBill').disabled=bulkBillIndex>=bulkBillQueue.length;$('stopBulkBills').disabled=false;
+}
+function openQueuedBill(){
+ if(bulkBillIndex>=bulkBillQueue.length){$('bulkBillStatus').textContent='All customer bill SMS messages have been opened. Please confirm sending in your SMS app.';$('nextBulkBill').disabled=true;$('stopBulkBills').disabled=true;return;}
+ const item=bulkBillQueue[bulkBillIndex];
+ openSms(item.customer.phone,billSmsMessage(item.customer,item.from,item.to,item.entries,item.qty,item.amount,item.paid));
+ updateBulkBillStatus();
+}
+$('startBulkBills').onclick=()=>{
+ const data=reportData();if(!data)return alert('Choose a valid 10-day billing period first.');
+ bulkBillQueue=data.filter(x=>x.c.phone&&x.entries.length).map(x=>({customer:x.c,entries:x.entries,qty:x.qty,amount:x.amount,from:$('periodStart').value,to:$('periodEnd').value,paid:!!db.settlements[$('periodStart').value+'_'+$('periodEnd').value+'_'+x.c.id]}));
+ bulkBillIndex=0;
+ if(!bulkBillQueue.length){updateBulkBillStatus();return alert('No customers with a saved mobile number and milk entries were found for this period.');}
+ updateBulkBillStatus();openQueuedBill();
+};
+$('nextBulkBill').onclick=()=>{if(bulkBillIndex<bulkBillQueue.length){bulkBillIndex++;openQueuedBill();}};
+$('stopBulkBills').onclick=()=>{bulkBillQueue=[];bulkBillIndex=0;updateBulkBillStatus();};
+$('printCustomerBill').onclick=()=>{
+ const cid=$('billCustomer').value;
+ if(!cid)return alert('Select a customer first.');
+ const content=customerBillHtml();
+ if(content.includes('Select a customer'))return alert('Choose a valid date range and generate the bill.');
+ printHtmlDocument('Customer Milk Bill',content);
+};
+
+
+// Loan & recovery module. Data is stored in the same versioned local backup.
+function loanBalance(cid){
+ const rows=(db.loans||[]).filter(x=>x.customerId===cid);
+ return rows.reduce((n,x)=>n+(x.type==='borrow'?Number(x.amount)||0:-(Number(x.amount)||0)),0);
+}
+function fillLoanCustomer(){
+ const sel=$('loanCustomer');if(!sel)return;const old=sel.value;
+ sel.innerHTML='<option value="">Select customer</option>'+db.customers.map(c=>`<option value="${esc(c.id)}">${esc(c.id)} — ${esc(c.name)}</option>`).join('');
+ if(old)sel.value=old;
+}
+function renderLoans(){
+ db.loans=Array.isArray(db.loans)?db.loans:[];
+ const rows=db.loans,borrowed=rows.filter(x=>x.type==='borrow').reduce((n,x)=>n+(Number(x.amount)||0),0),recovered=rows.filter(x=>x.type==='recover').reduce((n,x)=>n+(Number(x.amount)||0),0);
+ $('loanTotalBorrowed').textContent=money(borrowed);$('loanTotalRecovered').textContent=money(recovered);$('loanTotalBalance').textContent=money(borrowed-recovered);
+ const balances=db.customers.map(c=>({c,b:loanBalance(c.id)})).filter(x=>x.b!==0);
+ $('loanCustomerSummary').innerHTML=balances.length?`<div class="tablewrap"><table><thead><tr><th>Customer</th><th>Borrowed</th><th>Recovered</th><th>Outstanding</th></tr></thead><tbody>${balances.map(x=>{const r=rows.filter(t=>t.customerId===x.c.id&&t.type==='recover').reduce((n,t)=>n+Number(t.amount||0),0),b=rows.filter(t=>t.customerId===x.c.id&&t.type==='borrow').reduce((n,t)=>n+Number(t.amount||0),0);return `<tr><td>${esc(x.c.name)} (${esc(x.c.id)})</td><td>${money(b)}</td><td>${money(r)}</td><td><b>${money(x.b)}</b></td></tr>`}).join('')}</tbody></table></div>`:'<div class="empty">No loan balances recorded.</div>';
+ const q=($('loanSearch').value||'').toLowerCase(),list=rows.slice().sort((a,b)=>(b.date||'').localeCompare(a.date||'')).filter(x=>{const c=customer(x.customerId);return ((c?.name||'')+' '+(c?.id||'')).toLowerCase().includes(q);});
+ $('loanHistory').innerHTML=list.length?`<div class="tablewrap"><table><thead><tr><th>Date</th><th>Customer</th><th>Type</th><th>Amount</th></tr></thead><tbody>${list.map(x=>{const c=customer(x.customerId);return `<tr><td>${dateLabel(x.date)}</td><td>${esc(c?.name||x.customerId)}</td><td>${x.type==='borrow'?'Borrowed':'Recovered'}</td><td>${money(x.amount)}</td></tr>`}).join('')}</tbody></table></div>`:'<div class="empty">No loan or recovery transactions yet.</div>';
+}
+$('loanDate').value=today();
+$('saveLoan').onclick=()=>{
+ const cid=$('loanCustomer').value,type=$('loanType').value,amount=Number($('loanAmount').value),date=$('loanDate').value,c=customer(cid);
+ if(!c||!date||!Number.isFinite(amount)||amount<=0)return alert('Select a customer, date and valid amount.');
+ const balance=loanBalance(cid);
+ if(type==='recover'&&amount>balance+0.000001)return alert('Recovery cannot exceed this customer\'s outstanding balance of '+money(balance)+'.');
+ const tx={id:crypto.randomUUID?crypto.randomUUID():String(Date.now()+Math.random()),customerId:cid,type,amount,date,note:$('loanNote').value.trim()};
+ db.loans=db.loans||[];db.loans.push(tx);save();renderLoans();renderDashboard();
+ const remaining=loanBalance(cid),message=`${db.settings.centreName||'Sri Dharmasasthra Milk Booth Centre'}\nLoan ${type==='borrow'?'borrowed':'recovery'} recorded\nCustomer: ${c.name}\nDate: ${dateLabel(date)}\n${type==='borrow'?'Amount borrowed':'Amount recovered'}: ${money(amount)}\nOutstanding balance: ${money(remaining)}\nThank you.`;
+ $('loanAmount').value='';$('loanNote').value='';
+ if(c.phone){if(confirm('Transaction saved. Open SMS to '+c.name+'?'))openSms(c.phone,message);}else alert('Transaction saved. Add this customer\'s mobile number to send SMS.');
+};
+$('loanSearch').oninput=renderLoans;
+
+// Buffalo feed product and sale tracking.
+function fillSaleSelectors(){
+ const cs=$('saleCustomer'),old=cs.value;cs.innerHTML='<option value="">Non-customer / enter details manually</option>'+db.customers.map(c=>`<option value="${esc(c.id)}">${esc(c.id)} — ${esc(c.name)}</option>`).join('');if(old)cs.value=old;
+ const ps=$('saleProduct'),pold=ps.value;ps.innerHTML='<option value="">Select product</option>'+(db.products||[]).map(p=>`<option value="${esc(p.id)}">${esc(p.name)} (${money(p.price)}/${esc(p.unit)}) — Stock: ${Number(p.stock||0)} ${esc(p.unit)}</option>`).join('');if(pold)ps.value=pold;
+}
+function renderProducts(){
+ db.products=Array.isArray(db.products)?db.products:[];
+ $('productStockTable').innerHTML=db.products.length?`<div class="tablewrap"><table><thead><tr><th>Product</th><th>Price / unit</th><th>Available stock</th><th>Action</th></tr></thead><tbody>${db.products.map(p=>`<tr><td>${esc(p.name)}</td><td>${money(p.price)}/${esc(p.unit)}</td><td><b>${Number(p.stock||0)} ${esc(p.unit)}</b> ${Number(p.stock||0)<=5?`<span class="pill pending">Low stock</span>`:""}</td><td><button class="secondary" data-restock="${esc(p.id)}">Add stock</button></td></tr>`).join('')}</tbody></table></div>`:'<div class="empty">Add your first product above.</div>';
+ $('productStockTable').querySelectorAll('[data-restock]').forEach(b=>b.onclick=()=>{const p=db.products.find(x=>x.id===b.dataset.restock),qty=Number(prompt('Additional stock for '+p.name+' ('+p.unit+'):'));if(!Number.isFinite(qty)||qty<=0)return;p.stock=Number(p.stock||0)+qty;save();fillSaleSelectors();renderProducts();renderDashboard();});
+ fillSaleSelectors();
+}
+function renderSales(){
+ db.sales=Array.isArray(db.sales)?db.sales:[];
+ const q=($('saleSearch').value||'').toLowerCase(),list=db.sales.slice().sort((a,b)=>(b.date||'').localeCompare(a.date||'')).filter(x=>(x.buyerName+' '+x.productName+' '+x.buyerPhone).toLowerCase().includes(q));
+ $('salesTable').innerHTML=list.length?`<div class="tablewrap"><table><thead><tr><th>Date</th><th>Buyer</th><th>Product</th><th>Qty</th><th>Total</th><th>Action</th></tr></thead><tbody>${list.map(x=>`<tr><td>${dateLabel(x.date)}</td><td>${esc(x.buyerName)}${x.customerId?' ('+esc(x.customerId)+')':''}</td><td>${esc(x.productName)}</td><td>${Number(x.quantity)} ${esc(x.unit)}</td><td>${money(x.total)}</td><td><button class="secondary" data-salesms="${esc(x.id)}">SMS</button></td></tr>`).join('')}</tbody></table></div>`:'<div class="empty">No sales recorded yet.</div>';
+ $('salesTable').querySelectorAll('[data-salesms]').forEach(b=>b.onclick=()=>{const x=db.sales.find(t=>t.id===b.dataset.salesms);if(x)sendSaleSms(x);});
+}
+function sendSaleSms(x){
+ const msg=`${db.settings.centreName||'Sri Dharmasasthra Milk Booth Centre'}\nThank you for your purchase.\nBuyer: ${x.buyerName}\nItem: ${x.productName}\nQuantity: ${x.quantity} ${x.unit}\nRate: ${money(x.price)}\nTotal: ${money(x.total)}\nDate: ${dateLabel(x.date)}`;
+ if(x.buyerPhone)openSms(x.buyerPhone,msg);else alert('No buyer mobile number saved for this sale.');
+}
+$('saleCustomer').onchange=()=>{const c=customer($('saleCustomer').value);if(c){$('saleBuyerName').value=c.name;$('saleBuyerPhone').value=c.phone||'';}else{$('saleBuyerName').value='';$('saleBuyerPhone').value='';}};
+$('saleProduct').onchange=()=>{const p=(db.products||[]).find(x=>x.id===$('saleProduct').value);$('salePrice').value=p?Number(p.price):'';updateSaleTotal();};
+$('saleQty').oninput=updateSaleTotal;$('salePrice').oninput=updateSaleTotal;
+function updateSaleTotal(){$('saleTotal').value=money((Number($('saleQty').value)||0)*(Number($('salePrice').value)||0));}
+$('saleDate').value=today();
+$('saveProduct').onclick=()=>{
+ const name=$('productName').value.trim(),unit=$('productUnit').value,price=Number($('productPrice').value),stock=Number($('productStock').value);
+ if(!name||!Number.isFinite(price)||price<0||!Number.isFinite(stock)||stock<0)return alert('Enter product name, valid price and stock quantity.');
+ db.products=db.products||[];let p=db.products.find(x=>x.name.toLowerCase()===name.toLowerCase()&&x.unit===unit);
+ if(p){p.price=price;p.stock=Number(p.stock||0)+stock;}else db.products.push({id:crypto.randomUUID?crypto.randomUUID():String(Date.now()+Math.random()),name,unit,price,stock});
+ save();$('productName').value='';$('productPrice').value='';$('productStock').value='';renderProducts();renderDashboard();
+};
+$('saveSale').onclick=()=>{
+ const cid=$('saleCustomer').value,c=customer(cid),p=(db.products||[]).find(x=>x.id===$('saleProduct').value),date=$('saleDate').value,qty=Number($('saleQty').value),price=Number($('salePrice').value),name=(c?.name||$('saleBuyerName').value.trim()),phone=(c?.phone||$('saleBuyerPhone').value.trim());
+ if(!p||!date||!name||!Number.isFinite(qty)||qty<=0||!Number.isFinite(price)||price<0)return alert('Enter buyer details, date, product, quantity and valid price.');
+ if(qty>Number(p.stock||0))return alert('Insufficient stock. Available: '+Number(p.stock||0)+' '+p.unit+'.');
+ const x={id:crypto.randomUUID?crypto.randomUUID():String(Date.now()+Math.random()),date,customerId:cid||'',buyerName:name,buyerPhone:phone,productId:p.id,productName:p.name,unit:p.unit,quantity:qty,price,total:qty*price};
+ db.sales=db.sales||[];db.sales.push(x);p.stock=Number(p.stock||0)-qty;save();renderProducts();renderSales();renderDashboard();
+ $('saleQty').value='';updateSaleTotal();
+ if(phone){if(confirm('Sale saved. Open SMS receipt for '+name+'?'))sendSaleSms(x);}else alert('Sale saved. Add a mobile number if you want to send an SMS receipt.');
+};
+$('saleSearch').oninput=renderSales;
+function renderExtraDashboard(){
+ const loans=db.loans||[],borrowed=loans.filter(x=>x.type==='borrow').reduce((n,x)=>n+Number(x.amount||0),0),recovered=loans.filter(x=>x.type==='recover').reduce((n,x)=>n+Number(x.amount||0),0);
+ $('dashLoanBorrowed').textContent=money(borrowed);$('dashLoanOutstanding').textContent=money(borrowed-recovered);$('dashLoanRecovered').textContent=money(recovered);
+ const todaysSales=(db.sales||[]).filter(x=>x.date===today());
+ $('dashFeedSales').textContent=money(todaysSales.reduce((n,x)=>n+Number(x.total||0),0));
+ $('dashFeedStock').textContent=(db.products||[]).reduce((n,x)=>n+Number(x.stock||0),0).toFixed(2);
+ $('dashFeedSalesList').innerHTML=todaysSales.length?`<div class="tablewrap"><table><thead><tr><th>Buyer</th><th>Item</th><th>Quantity</th><th>Total</th></tr></thead><tbody>${todaysSales.map(x=>`<tr><td>${esc(x.buyerName)}</td><td>${esc(x.productName)}</td><td>${Number(x.quantity)} ${esc(x.unit)}</td><td>${money(x.total)}</td></tr>`).join('')}</tbody></table></div>`:'<div class="empty">No feed sales recorded today.</div>';
+}
+function defaultPeriod(){const end=new Date(),start=new Date(end);start.setDate(start.getDate()-9);$('periodStart').value=start.toLocaleDateString('en-CA');$('periodEnd').value=end.toLocaleDateString('en-CA');}
+$('saveSettings').onclick=()=>{const factor=Number($('milkRateFactor').value);if($('milkRateFactor').value.trim()!==''&&(!Number.isFinite(factor)||factor<0))return alert('Enter a valid non-negative milk rate factor.');db.settings.centreName=$('centreName').value.trim()||'Sri Dharmasasthra Milk Booth Centre';db.settings.supervisorPhone=$('supervisorPhone').value.trim();db.settings.milkRateFactor=$('milkRateFactor').value.trim()===''?9.2:factor;document.querySelector('header h1').textContent=db.settings.centreName;save();preview();alert('Centre, supervisor and milk rate settings saved.');};
+$('exportData').onclick=()=>{const json=JSON.stringify(db,null,2),filename='sri-dharmasasthra-milk-backup-'+today()+'.json';if(window.AndroidApp&&typeof AndroidApp.saveBackup==='function'){AndroidApp.saveBackup(json,filename);return;}const blob=new Blob([json],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);};
+$('importData').onchange=async ev=>{const f=ev.target.files[0];if(!f)return;try{const x=JSON.parse(await f.text());if(!Array.isArray(x.customers)||!Array.isArray(x.entries))throw Error();if(!confirm('Restore this backup? Current app data will be replaced.'))return;db={...db,...x};save();initRender();alert('Backup restored.');}catch(e){alert('Invalid backup file.');}ev.target.value='';};
+$('clearAll').onclick=()=>{if(confirm('This permanently deletes all customers, entries and settlement data in this browser. Export a backup first. Continue?')&&confirm('Final confirmation: delete all app data?')){localStorage.removeItem(KEY);db={customers:[],entries:[],settlements:{},settings:{centreName:'Sri Dharmasasthra Milk Booth Centre'}};initRender();}};
+function initRender(){db.settings=db.settings||{};db.loans=Array.isArray(db.loans)?db.loans:[];db.products=Array.isArray(db.products)?db.products:[];db.sales=Array.isArray(db.sales)?db.sales:[];$('centreName').value=db.settings.centreName||'Sri Dharmasasthra Milk Booth Centre';$('supervisorPhone').value=db.settings.supervisorPhone||'';$('milkRateFactor').value=db.settings.milkRateFactor??9.2;document.querySelector('header h1').textContent=db.settings.centreName||'Sri Dharmasasthra Milk Booth Centre';fillCustomerSelect();fillBillCustomerSelect();renderDashboard();renderCustomers();renderEntries();renderSettlements();fillLoanCustomer();renderLoans();fillSaleSelectors();renderProducts();renderSales();}
+load();defaultPeriod();initRender();
+})();
+</script>
+</body></html>

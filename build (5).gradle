@@ -1,0 +1,14 @@
+plugins { id 'com.android.application' }
+
+android {
+    namespace 'com.sridharma.milkbooth'
+    compileSdk 35
+
+    defaultConfig {
+        applicationId 'com.sridharma.milkbooth'
+        minSdk 23
+        targetSdk 35
+        versionCode 4
+        versionName '1.3.0'
+    }
+}
